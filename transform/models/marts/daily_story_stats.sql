@@ -2,7 +2,7 @@ SELECT
     ingestion_date,
     count(*) as total_stories,
     avg(score) as avg_score,
-    median(score) as median_score,
+    approx_percentile(score, 0.5) as median_score,
     sum(score) as sum_score,
     min(score) as min_score,
     max(score) as max_score,
