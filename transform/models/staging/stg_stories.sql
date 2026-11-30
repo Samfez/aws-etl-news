@@ -1,6 +1,6 @@
 WITH source AS (
     SELECT *
-    FROM {{ source('hn', 'stories') }}
+    FROM {{ source('hn', 'stories_raw') }}
 )
 
 SELECT
@@ -11,6 +11,6 @@ SELECT
     type,
     score,
     descendants,
-    to_timestamp(time) AS published_at,
+    from_unixtime(time) AS published_at,
     "date" AS ingestion_date
 FROM source

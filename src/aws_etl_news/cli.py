@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 BUCKET = "etl-hn-raw-samfez"
 REGION = "eu-central-1"
 
+
 def main():
 
     now = datetime.now(UTC)

@@ -76,3 +76,72 @@ resource "aws_lambda_permission" "eventbridge" {
   principal     = "events.amazonaws.com"
   source_arn    = aws_cloudwatch_event_rule.schedule.arn
 }
+
+resource "aws_glue_catalog_database" "hn" {
+  name = "hn_etl"
+}
+
+resource "aws_glue_catalog_table" "stories_raw" {
+  name          = "stories_raw"
+  database_name = aws_glue_catalog_database.hn.name
+  table_type    = "EXTERNAL_TABLE"
+
+  parameters = {
+    "classification"                = "parquet"
+    "projection.enabled"            = "true"
+    "projection.date.type"          = "date"
+    "projection.date.range"         = "2026-01-01,NOW"
+    "projection.date.format"        = "yyyy-MM-dd"
+    "projection.date.interval"      = "1"
+    "projection.date.interval.unit" = "DAYS"
+    "storage.location.template"     = "s3://etl-hn-raw-samfez/date=$${date}/"
+  }
+
+  partition_keys {
+    name = "date"
+    type = "string"
+  }
+
+  storage_descriptor {
+    location      = "s3://etl-hn-raw-samfez/"
+    input_format  = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetInputFormat"
+    output_format = "org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat"
+
+    ser_de_info {
+      serialization_library = "org.apache.hadoop.hive.ql.io.parquet.serde.ParquetHiveSerDe"
+    }
+
+    columns {
+      name = "id"
+      type = "bigint"
+    }
+    columns {
+      name = "title"
+      type = "string"
+    }
+    columns {
+      name = "by"
+      type = "string"
+    }
+    columns {
+      name = "time"
+      type = "bigint"
+    }
+    columns {
+      name = "url"
+      type = "string"
+    }
+    columns {
+      name = "score"
+      type = "bigint"
+    }
+    columns {
+      name = "descendants"
+      type = "bigint"
+    }
+    columns {
+      name = "type"
+      type = "string"
+    }
+  }
+}

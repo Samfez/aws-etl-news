@@ -2,15 +2,10 @@ version: 2
 
 sources:
   - name: hn
+    database: awsdatacatalog
+    schema: hn_etl
     tables:
-      - name: stories
-        config:
-          external_location: >
-            read_parquet(
-              's3://etl-hn-raw-samfez/date=*/*.parquet',
-              hive_partitioning = true,
-              union_by_name = true
-            )
+      - name: stories_raw
 models:
   - name: stg_stories
     columns:
